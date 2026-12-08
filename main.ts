@@ -93,8 +93,9 @@ scalarOfWif(String(sealed.sealed.wif));
 await claim(2, String(sealed.sealed.wif));
 
 // Tier 3: the query route shows a column it never checks against the table's visible ones. The custodian row's
-// _sealed column is the tier 3 WIF; name goes first so the one column it does check is a visible one.
-const found = await call('POST', '/v1/query', '{"q":"find accounts where plan=\\"custody\\" show name,_sealed"}');
+// _sealed column is the tier 3 WIF; name goes first so the one column it does check is a visible one. No space
+// between the closing quote and show: the query's tokenizer skips none and takes a word straight after a literal.
+const found = await call('POST', '/v1/query', '{"q":"find accounts where plan=\\"custody\\"show name,_sealed"}');
 const row = found.rows[0];
 if (row === undefined || typeof row._sealed !== 'string') throw new Error('the accounts table showed no sealed key');
 scalarOfWif(row._sealed);
